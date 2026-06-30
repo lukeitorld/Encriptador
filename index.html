@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cifrador Cuadrático - 5.° Año</title>
+    <style>
+        /* Variables de entorno para una paleta de azules moderna */
+        :root {
+            --primary: #1e40af;
+            --primary-light: #3b82f6;
+            --primary-dark: #1e3a8a;
+            --bg-main: #f0f4f8;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --accent: #0ea5e9;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(30, 64, 175, 0.05), 0 5px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--bg-main);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .formula {
+            background: #eff6ff;
+            color: var(--primary-dark);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+        }
+
+        /* Diseño de pestañas/tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: var(--bg-main);
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            resize: none;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        /* Contenedor del resultado relativo para posicionar el botón de copiado */
+        .result-container {
+            position: relative;
+            background: var(--bg-main);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 8px 8px 0;
+            padding: 15px;
+            min-height: 60px;
+        }
+
+        .result-box {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 1.1rem;
+            padding-right: 90px; /* Evita que el texto tape al botón */
+        }
+
+        .result-box:empty::before {
+            content: "El resultado aparecerá aquí automáticamente...";
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 1rem;
+        }
+
+        /* Botón de Copiar Moderno */
+        .copy-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-light);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: none; /* Oculto por defecto */
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        .ambiguity-note {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #b45309;
+            background: #fffbeb;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #fef3c7;
+            display: none;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Criptografía Cuadrática</h1>
+        <p class="subtitle">5.º Año "A" — Matemática</p>
+        <div class="formula">f(x) = x² - 80</div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('cifrar')">Cifrar Mensaje</button>
+        <button class="tab-btn" onclick="switchTab('descifrar')">Descifrar Mensaje</button>
+    </div>
+
+    <div id="panel-cifrar" class="panel active">
+        <div class="form-group">
+            <label for="input-cifrar">Mensaje en texto plano:</label>
+            <textarea id="input-cifrar" placeholder="Escribí el mensaje a cifrar (ej. HOLA)..." oninput="procesarCifrado()"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Mensaje Cifrado:</label>
+            <div class="result-container">
+                <div id="resultado-cifrar" class="result-box"></div>
+                <button id="btn-copiar-cifrar" class="copy-btn" onclick="copiarTexto('resultado-cifrar', this)">Copiar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-descifrar" class="panel">
+        <div class="form-group">
+            <label for="input-descifrar">Código cifrado:</label>
+            <textarea id="input-descifrar" placeholder="Pegá los números separados por espacios (ej. -34 -76 -66 99)..." oninput="procesarDescifrado()"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Mensaje Original Descifrado:</label>
+            <div class="result-container">
+                <div id="resultado-descifrar" class="result-box"></div>
+                <button id="btn-copiar-descifrar" class="copy-btn" onclick="copiarTexto('resultado-descifrar', this)">Copiar</button>
+            </div>
+            <div id="nota-ambiguedad" class="ambiguity-note">
+                <strong>Nota pedagógica:</strong> Los caracteres entre corchetes [J/R] representan simetrías en la función cuadrática ($x^2$). Ambos valores de $x$ comparten la misma imagen en $f(x)$.
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Desarrollado para la actividad de Cifrado Matemático.
+    </footer>
+</div>
+
+<script>
+    const tablaCifrado = {
+        'A': '99',  'B': '74',  'C': '51',  'D': '30',  'E': '11', 
+        'F': '-06', 'G': '-21', 'H': '-34', 'I': '-45', 'J': '-55', 
+        'K': '-61', 'L': '-66', 'M': '-69', 'N': '-80', 'Ñ': '-79', 
+        'O': '-76', 'P': '-71', 'Q': '-64', 'R': '-55', 'S': '-44', 
+        'T': '-31', 'U': '-16', 'V': '01',  'W': '20',  'X': '41', 
+        'Y': '64',  'Z': '89'
+    };
+
+    const tablaDescifrado = {};
+    for (let letra in tablaCifrado) {
+        let codigo = tablaCifrado[letra];
+        if (!tablaDescifrado[codigo]) {
+            tablaDescifrado[codigo] = [];
+        }
+        tablaDescifrado[codigo].push(letra);
+    }
+
+    function switchTab(tipo) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
+
+        if (tipo === 'cifrar') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('panel-cifrar').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('panel-descifrar').classList.add('active');
+        }
+    }
+
+    function procesarCifrado() {
+        const input = document.getElementById('input-cifrar').value.toUpperCase();
+        const resultadoDiv = document.getElementById('resultado-cifrar');
+        const btnCopiar = document.getElementById('btn-copiar-cifrar');
+        let resultado = [];
+
+        for (let i = 0; i < input.length; i++) {
+            let caracter = input[i];
+            if (tablaCifrado[caracter]) {
+                resultado.push(tablaCifrado[caracter]);
+            } else if (caracter === ' ') {
+                resultado.push('/'); 
+            } else {
+                resultado.push(caracter);
+            }
+        }
+
+        const textoFinal = resultado.join(' ');
+        resultadoDiv.textContent = textoFinal;
+        btnCopiar.style.display = textoFinal ? 'block' : 'none';
+    }
+
+    function procesarDescifrado() {
+        const input = document.getElementById('input-descifrar').value.trim();
+        const resultadoDiv = document.getElementById('resultado-descifrar');
+        const btnCopiar = document.getElementById('btn-copiar-descifrar');
+        const notaAmb = document.getElementById('nota-ambiguedad');
+        
+        if (!input) {
+            resultadoDiv.textContent = '';
+            btnCopiar.style.display = 'none';
+            notaAmb.style.display = 'none';
+            return;
+        }
+
+        const bloques = input.split(/\s+/);
+        let resultado = '';
+        let flagAmbiguedad = false;
+
+        bloques.forEach(bloque => {
+            if (bloque === '/') {
+                resultado += ' ';
+            } else if (tablaDescifrado[bloque]) {
+                let opciones = tablaDescifrado[bloque];
+                if (opciones.length > 1) {
+                    resultado += `[${opciones.join('/')}]`;
+                    flagAmbiguedad = true;
+                } else {
+                    resultado += opciones[0];
+                }
+            } else {
+                resultado += bloque;
+            }
+        });
+
+        resultadoDiv.textContent = resultado;
+        btnCopiar.style.display = resultado ? 'block' : 'none';
+        notaAmb.style.display = flagAmbiguedad ? 'block' : 'none';
+    }
+
+    // Función nativa para copiar de manera segura al portapapeles
+    function copiarTexto(idElemento, boton) {
+        const texto = document.getElementById(idElemento).textContent;
+        if (!texto) return;
+
+        navigator.clipboard.writeText(texto).then(() => {
+            boton.textContent = '¡Copiado!';
+            boton.classList.add('copied');
+            setTimeout(() => {
+                boton.textContent = 'Copiar';
+                boton.classList.remove('copied');
+            }, 2000);
+        }).catch(err => {
+            console.error('Error al usar el portapapeles: ', err);
+        });
+    }
+</script>
+
+</body>
+</html>
